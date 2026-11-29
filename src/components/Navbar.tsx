@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   Leaf,
+  Glasses,
   Calculator,
   Sun,
   BookOpen,
@@ -17,6 +18,7 @@ import {
 
 const NAV_ITEMS = [
   { href: "/sensoriale", label: "Sensoriale", icon: Leaf },
+  { href: "/academy", label: "Academy & AR", icon: Glasses },
   { href: "/contabilita", label: "Contabilità", icon: Calculator },
   { href: "/agropia", label: "Agropia", icon: Sun },
   { href: "/ricerca", label: "Ricerca", icon: BookOpen },

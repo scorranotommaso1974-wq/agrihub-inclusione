@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useAccessibility } from "@/context/AccessibilityContext";
 import {
   Leaf,
+  Glasses,
   Calculator,
   Sun,
   BookOpen,
@@ -26,8 +27,8 @@ export function HomeClient() {
   const isBase = level === "base";
 
   const introSpeech = isBase
-    ? "Benvenuto su Agri-Hub Inclusione di Taviano. Qui la terra del Salento ti accoglie con calma. Puoi ascoltare la voce delle piante, giocare con la bilancia dei conti, scoprire il fico d'India di Agropia e conoscere le radici del nostro territorio."
-    : "Benvenuto in Agri-Hub Inclusione, il polo pilota di agricoltura sociale, didattica inclusiva e orientamento al lavoro di Taviano. Puoi personalizzare l'interfaccia dalla barra in alto e accedere ai percorsi sensoriali, al laboratorio di contabilità agricola, ad Agropia, alla ricerca scientifica verificata e alla rete delle aziende inclusive.";
+    ? "Benvenuto su Agri-Hub Inclusione di Taviano. Qui la terra del Salento ti accoglie con calma. Puoi ascoltare la voce delle piante, giocare con Dino e l'Ape in 3D, provare la bilancia dei conti e scoprire il fico d'India di Agropia."
+    : "Benvenuto in Agri-Hub Inclusione, il polo pilota di agricoltura sociale, didattica inclusiva e orientamento al lavoro di Taviano. Puoi personalizzare l'interfaccia dalla barra in alto e accedere ai percorsi sensoriali, ad Agri-Academy con Meta Quest e Realtà Aumentata, alla contabilità agricola, ad Agropia, alla ricerca scientifica e alla rete delle aziende accoglienti.";
 
   const profiles = [
     {
@@ -35,8 +36,8 @@ export function HomeClient() {
       icon: Sprout,
       color: "bg-[#e7f0eb] text-[#2d5a47]",
       desc: isBase
-        ? "Ascolta la pianta che parla, segui i 5 passi dell'orto e prova la bilancia dei conti senza fretta."
-        : "Esplora i percorsi PCTO su contabilità agricola facilitata, filiera Agropia e custodia digitale delle radici.",
+        ? "Ascolta la pianta che parla, gioca con Dino e l'Ape in 3D e prova la bilancia dei conti senza fretta."
+        : "Esplora i percorsi su contabilità agricola facilitata, esperienze 360°/AR su Meta Quest, filiera Agropia e custodia digitale delle radici.",
       href: "/sensoriale",
       cta: "Inizia dal percorso sensoriale",
     },
@@ -45,8 +46,8 @@ export function HomeClient() {
       icon: GraduationCap,
       color: "bg-[#e5eff4] text-[#3b6b82]",
       desc: isBase
-        ? "Trova schede visive pronte da stampare, storie chiare e uno spazio ordinato per seguire la classe."
-        : "Accedi all'Area Docenti protetta per osservare i progressi, stampare schede TEACCH/A4 e scaricare citazioni scientifiche.",
+        ? "Trova schede visive pronte da stampare, storie chiare, giochi e uno spazio ordinato per seguire la classe."
+        : "Accedi all'Area Docenti protetta per osservare i progressi, stampare schede visive A4 e scaricare citazioni scientifiche.",
       href: "/docenti",
       cta: "Apri Area Docenti",
     },
@@ -70,12 +71,21 @@ export function HomeClient() {
       title: "La Pianta Ti Parla & Percorsi Sensoriali",
       desc: isBase
         ? "Scopri come sta la pianta oggi con i dati veri di Taviano, ascolta la sua voce calma e completa la routine in 5 passi."
-        : "Integra meteo live di Taviano e sensori di campo in narrazioni calibrate (Base, Avanzato, Calma) con routine strutturata TEACCH e mappa dei 4 sensi.",
+        : "Integra meteo live di Taviano e sensori di campo in narrazioni calibrate (Base, Avanzato, Calma) con routine strutturata in 5 passi e mappa dei 4 sensi.",
+    },
+    {
+      href: "/academy",
+      icon: Glasses,
+      badge: "Modulo 2 · 3D, AR & Meta Quest",
+      title: "Agri-Academy, Dino & Visore AR/VR",
+      desc: isBase
+        ? "Gioca con Dino e Rosy, porta l'Ape 3D nella tua stanza, guarda i video e scopri il frutteto di Taviano a 360 gradi."
+        : "Materiali completi di Academy (ThingLink, LearningApps, Ape 3D GLB, video) + esplorazione WebXR 360° e Realtà Mista Passthrough per Meta Quest.",
     },
     {
       href: "/contabilita",
       icon: Calculator,
-      badge: "Modulo 2 · Autonomia Pratica",
+      badge: "Modulo 3 · Autonomia Pratica",
       title: "Laboratorio Contabilità Facilitata",
       desc: isBase
         ? "Una bilancia visiva che ti aiuta a mettere in equilibrio i soldi che entrano e quelli che escono, con un tutor gentile."
@@ -84,7 +94,7 @@ export function HomeClient() {
     {
       href: "/agropia",
       icon: Sun,
-      badge: "Modulo 3 · Orientamento & Radici",
+      badge: "Modulo 4 · Orientamento & Radici",
       title: "Progetto Agropia & Custodi delle Radici",
       desc: isBase
         ? "Scopri come dal fico d'India nascono marmellate e saponi e come ogni ragazzo ha un ruolo importante nella squadra."
@@ -93,7 +103,7 @@ export function HomeClient() {
     {
       href: "/ricerca",
       icon: BookOpen,
-      badge: "Modulo 4 · Evidenze Peer-Reviewed",
+      badge: "Modulo 5 · Evidenze Peer-Reviewed",
       title: "Ricerca Bibliografica & Evidenze Scientifiche",
       desc: isBase
         ? "Gli studi di medici, educatori e università che dimostrano quanto la natura e le tradizioni facciano bene."
@@ -102,7 +112,7 @@ export function HomeClient() {
     {
       href: "/rete",
       icon: Users,
-      badge: "Modulo 5 · Territorio",
+      badge: "Modulo 6 · Territorio",
       title: "Rete Aziende Inclusive & Adesioni",
       desc: isBase
         ? "Conosci le aziende agricole di Taviano pronte ad accogliere le classi e manda un messaggio per partecipare."
@@ -111,7 +121,7 @@ export function HomeClient() {
     {
       href: "/docenti",
       icon: ShieldCheck,
-      badge: "Modulo 6 · Spazio Protetto",
+      badge: "Modulo 7 · Spazio Protetto",
       title: "Area Docente / Educatore",
       desc: isBase
         ? "Spazio riservato a insegnanti ed educatori per salvare appunti con codici anonimi e stampare schede per la classe."
@@ -229,7 +239,7 @@ export function HomeClient() {
       {/* I 6 Moduli del Portale */}
       <section className="mt-16" aria-labelledby="moduli-heading">
         <p className="text-xs font-bold tracking-wider text-[#2d5a47] uppercase">
-          Percorso completo in 6 spazi chiari
+          Percorso completo in 7 spazi chiari
         </p>
         <h2
           id="moduli-heading"

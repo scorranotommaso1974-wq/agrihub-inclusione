@@ -37,6 +37,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/academy" className="hover:text-[#2d5a47] hover:underline">
+                  Agri-Academy, 3D & Visore Meta Quest (AR/VR)
+                </Link>
+              </li>
+              <li>
                 <Link href="/contabilita" className="hover:text-[#2d5a47] hover:underline">
                   Laboratorio Contabilità Facilitata
                 </Link>

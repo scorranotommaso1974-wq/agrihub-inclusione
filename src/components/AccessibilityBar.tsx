@@ -11,6 +11,7 @@ import {
   Eye,
   GraduationCap,
   Sprout,
+  Loader2,
 } from "lucide-react";
 
 export function AccessibilityBar() {
@@ -21,6 +22,7 @@ export function AccessibilityBar() {
     textScale,
     speechRate,
     isSpeaking,
+    isLoadingAudio,
     isPaused,
     setLevel,
     toggleCalmMode,
@@ -78,7 +80,7 @@ export function AccessibilityBar() {
           </button>
         </div>
 
-        {/* Strumenti Sensoriali, DSA e Sintesi Vocale */}
+        {/* Strumenti Sensoriali, Lettura Facile e Sintesi Vocale */}
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
@@ -124,9 +126,18 @@ export function AccessibilityBar() {
             <span>{textScaleLabel}</span>
           </button>
 
-          {/* Controlli Sintesi Vocale Italiana */}
+          {/* Controlli Sintesi Vocale Naturale */}
           <div className="inline-flex items-center gap-1 rounded-lg border border-[#d6d0c0] bg-[#fbfaf6] p-0.5">
-            {!isSpeaking ? (
+            {isLoadingAudio ? (
+              <button
+                type="button"
+                onClick={stopSpeech}
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#3b6b82] px-2.5 py-1 font-semibold text-white"
+              >
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                <span>Preparo voce...</span>
+              </button>
+            ) : !isSpeaking ? (
               <button
                 type="button"
                 onClick={speakMainPage}
@@ -167,10 +178,10 @@ export function AccessibilityBar() {
             <button
               type="button"
               onClick={toggleSpeechRate}
-              title="Velocità della voce: Lenta (0.82x) o Normale (1.0x)"
+              title="Velocità della voce: Calma (0.92x) o Normale (1.0x)"
               className="rounded-md px-2 py-1 font-medium text-[#4d5e55] hover:bg-[#efece2]"
             >
-              {speechRate === 0.82 ? "Lenta" : "1.0x"}
+              {speechRate < 1 ? "Calma" : "1.0x"}
             </button>
           </div>
         </div>

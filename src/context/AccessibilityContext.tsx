@@ -5,6 +5,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useSyncExternalStore,
   useState,
 } from "react";
@@ -23,7 +24,7 @@ const DEFAULT_PREFS: AccessibilityPrefs = {
   calmMode: false,
   dyslexiaFont: false,
   textScale: "normal",
-  speechRate: 0.82,
+  speechRate: 0.92,
 };
 
 const STORAGE_KEY = "agrihub_inclusione_a11y_v1";
@@ -52,7 +53,7 @@ function readPrefsFromStorage(): AccessibilityPrefs {
             parsed.textScale === "large" || parsed.textScale === "xlarge"
               ? parsed.textScale
               : "normal",
-          speechRate: parsed.speechRate === 1.0 ? 1.0 : 0.82,
+          speechRate: parsed.speechRate === 1.0 ? 1.0 : 0.92,
         };
       }
     } catch {
@@ -62,7 +63,9 @@ function readPrefsFromStorage(): AccessibilityPrefs {
   return cachedPrefs;
 }
 
-function updateStoredPrefs(updater: (prev: AccessibilityPrefs) => AccessibilityPrefs) {
+function updateStoredPrefs(
+  updater: (prev: AccessibilityPrefs) => AccessibilityPrefs
+) {
   const current = readPrefsFromStorage();
   const next = updater(current);
   cachedPrefs = next;
@@ -83,6 +86,35 @@ function subscribe(callback: () => void) {
   };
 }
 
+/**
+ * Sceglie la voce italiana più naturale disponibile sul dispositivo
+ * come fallback se la voce neurale server-side non è disponibile.
+ */
+function pickBestItalianBrowserVoice(): SpeechSynthesisVoice | null {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    return null;
+  }
+  const voices = window.speechSynthesis
+    .getVoices()
+    .filter((v) => v.lang.toLowerCase().startsWith("it"));
+  if (voices.length === 0) return null;
+
+  const scoreVoice = (v: SpeechSynthesisVoice): number => {
+    const name = v.name.toLowerCase();
+    let score = 0;
+    if (name.includes("natural") || name.includes("neural")) score += 50;
+    if (name.includes("online")) score += 35;
+    if (name.includes("google")) score += 30;
+    if (name.includes("enhanced") || name.includes("premium") || name.includes("siri")) score += 30;
+    if (name.includes("isabella") || name.includes("federica") || name.includes("alice")) score += 20;
+    if (name.includes("elsa") && !name.includes("online")) score -= 10;
+    return score;
+  };
+
+  voices.sort((a, b) => scoreVoice(b) - scoreVoice(a));
+  return voices[0] ?? null;
+}
+
 interface AccessibilityContextValue extends AccessibilityPrefs {
   setLevel: (level: UserLevel) => void;
   toggleCalmMode: () => void;
@@ -91,6 +123,7 @@ interface AccessibilityContextValue extends AccessibilityPrefs {
   toggleSpeechRate: () => void;
   resetPrefs: () => void;
   isSpeaking: boolean;
+  isLoadingAudio: boolean;
   isPaused: boolean;
   speechSupported: boolean;
   speakText: (text: string) => void;
@@ -99,9 +132,15 @@ interface AccessibilityContextValue extends AccessibilityPrefs {
   stopSpeech: () => void;
 }
 
-const AccessibilityContext = createContext<AccessibilityContextValue | null>(null);
+const AccessibilityContext = createContext<AccessibilityContextValue | null>(
+  null
+);
 
-export function AccessibilityProvider({ children }: { children: React.ReactNode }) {
+export function AccessibilityProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const prefs = useSyncExternalStore(
     subscribe,
     readPrefsFromStorage,
@@ -109,10 +148,14 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
   );
 
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [isLoadingAudio, setIsLoadingAudio] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
 
-  const speechSupported =
-    typeof window !== "undefined" && "speechSynthesis" in window;
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const audioCacheRef = useRef<Map<string, string>>(new Map());
+
+  const speechSupported = typeof window !== "undefined";
 
   // Sincronizza gli attributi CSS sulla radice <html>
   useEffect(() => {
@@ -122,51 +165,76 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
     root.dataset.text = prefs.textScale;
   }, [prefs.calmMode, prefs.dyslexiaFont, prefs.textScale]);
 
-  // Pulizia sintesi vocale allo smontaggio
+  // Aggiorna la velocità di riproduzione live se c'è un audio umano in ascolto
   useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.playbackRate = prefs.speechRate;
+    }
+  }, [prefs.speechRate]);
+
+  // Pulizia audio e cache blob allo smontaggio
+  useEffect(() => {
+    const cache = audioCacheRef.current;
     return () => {
+      abortRef.current?.abort();
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
+      cache.forEach((url) => URL.revokeObjectURL(url));
+      cache.clear();
     };
   }, []);
 
   const stopSpeech = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      audioRef.current = null;
+    }
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
+    setIsLoadingAudio(false);
     setIsSpeaking(false);
     setIsPaused(false);
   }, []);
 
-  const speakText = useCallback(
-    (rawText: string) => {
-      if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-      const clean = rawText.replace(/\s+/g, " ").trim();
-      if (!clean) return;
-
+  const speakWithBrowserFallback = useCallback(
+    (clean: string) => {
+      if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+        setIsLoadingAudio(false);
+        setIsSpeaking(false);
+        return;
+      }
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(clean);
       utterance.lang = "it-IT";
       utterance.rate = prefs.speechRate;
       utterance.pitch = 1.0;
 
-      const voices = window.speechSynthesis.getVoices();
-      const italianVoice =
-        voices.find((v) => v.lang.toLowerCase().startsWith("it")) ?? null;
-      if (italianVoice) {
-        utterance.voice = italianVoice;
+      const bestVoice = pickBestItalianBrowserVoice();
+      if (bestVoice) {
+        utterance.voice = bestVoice;
       }
 
       utterance.onstart = () => {
+        setIsLoadingAudio(false);
         setIsSpeaking(true);
         setIsPaused(false);
       };
       utterance.onend = () => {
+        setIsLoadingAudio(false);
         setIsSpeaking(false);
         setIsPaused(false);
       };
       utterance.onerror = () => {
+        setIsLoadingAudio(false);
         setIsSpeaking(false);
         setIsPaused(false);
       };
@@ -176,21 +244,112 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
     [prefs.speechRate]
   );
 
+  const playBlobUrl = useCallback(
+    (blobUrl: string) => {
+      const audio = new Audio(blobUrl);
+      audio.playbackRate = prefs.speechRate;
+      audioRef.current = audio;
+
+      audio.onplay = () => {
+        setIsLoadingAudio(false);
+        setIsSpeaking(true);
+        setIsPaused(false);
+      };
+      audio.onended = () => {
+        setIsSpeaking(false);
+        setIsPaused(false);
+        audioRef.current = null;
+      };
+      audio.onerror = () => {
+        setIsLoadingAudio(false);
+        setIsSpeaking(false);
+        setIsPaused(false);
+        audioRef.current = null;
+      };
+
+      audio.play().catch(() => {
+        setIsLoadingAudio(false);
+        setIsSpeaking(false);
+      });
+    },
+    [prefs.speechRate]
+  );
+
+  const speakText = useCallback(
+    (rawText: string) => {
+      if (typeof window === "undefined") return;
+      const clean = rawText.replace(/\s+/g, " ").trim().slice(0, 1600);
+      if (!clean) return;
+
+      // Ferma qualsiasi lettura precedente
+      stopSpeech();
+
+      const cacheKey = `${prefs.calmMode ? "calm" : "std"}:${clean}`;
+      const cachedUrl = audioCacheRef.current.get(cacheKey);
+      if (cachedUrl) {
+        playBlobUrl(cachedUrl);
+        return;
+      }
+
+      const controller = new AbortController();
+      abortRef.current = controller;
+      setIsLoadingAudio(true);
+
+      fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: clean, calm: prefs.calmMode }),
+        signal: controller.signal,
+      })
+        .then(async (res) => {
+          if (!res.ok) {
+            throw new Error("Fallback browser TTS");
+          }
+          const blob = await res.blob();
+          if (controller.signal.aborted) return;
+          const url = URL.createObjectURL(blob);
+          audioCacheRef.current.set(cacheKey, url);
+          playBlobUrl(url);
+        })
+        .catch((err) => {
+          if (err?.name === "AbortError" || controller.signal.aborted) {
+            setIsLoadingAudio(false);
+            return;
+          }
+          // Fallback silenzioso alla voce italiana più naturale del dispositivo
+          speakWithBrowserFallback(clean);
+        });
+    },
+    [prefs.calmMode, playBlobUrl, speakWithBrowserFallback, stopSpeech]
+  );
+
   const speakMainPage = useCallback(() => {
     if (typeof document === "undefined") return;
     const mainEl = document.getElementById("main-content");
     const text = mainEl?.innerText ?? document.body.innerText ?? "";
-    speakText(text.slice(0, 4500));
+    speakText(text.slice(0, 1500));
   }, [speakText]);
 
   const togglePauseSpeech = useCallback(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    if (window.speechSynthesis.paused) {
-      window.speechSynthesis.resume();
-      setIsPaused(false);
-    } else if (window.speechSynthesis.speaking) {
-      window.speechSynthesis.pause();
-      setIsPaused(true);
+    if (audioRef.current) {
+      if (audioRef.current.paused) {
+        audioRef.current.play().catch(() => {});
+        setIsPaused(false);
+      } else {
+        audioRef.current.pause();
+        setIsPaused(true);
+      }
+      return;
+    }
+
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+        setIsPaused(false);
+      } else if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.pause();
+        setIsPaused(true);
+      }
     }
   }, []);
 
@@ -203,7 +362,10 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
   }, []);
 
   const toggleDyslexiaFont = useCallback(() => {
-    updateStoredPrefs((prev) => ({ ...prev, dyslexiaFont: !prev.dyslexiaFont }));
+    updateStoredPrefs((prev) => ({
+      ...prev,
+      dyslexiaFont: !prev.dyslexiaFont,
+    }));
   }, []);
 
   const cycleTextScale = useCallback(() => {
@@ -221,7 +383,7 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
   const toggleSpeechRate = useCallback(() => {
     updateStoredPrefs((prev) => ({
       ...prev,
-      speechRate: prev.speechRate === 0.82 ? 1.0 : 0.82,
+      speechRate: prev.speechRate === 0.92 ? 1.0 : 0.92,
     }));
   }, []);
 
@@ -241,6 +403,7 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
         toggleSpeechRate,
         resetPrefs,
         isSpeaking,
+        isLoadingAudio,
         isPaused,
         speechSupported,
         speakText,
@@ -257,7 +420,9 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
 export function useAccessibility() {
   const ctx = useContext(AccessibilityContext);
   if (!ctx) {
-    throw new Error("useAccessibility deve essere usato dentro AccessibilityProvider");
+    throw new Error(
+      "useAccessibility deve essere usato dentro AccessibilityProvider"
+    );
   }
   return ctx;
 }
