@@ -92,6 +92,18 @@ function toggleExploredInStorage(pillId: string) {
   notebookListeners.forEach((l) => l());
 }
 
+function clearExploredInStorage() {
+  cachedExplored = EMPTY_PILLS;
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.removeItem(NOTEBOOK_STORAGE_KEY);
+    } catch {
+      // Ignora errori
+    }
+  }
+  notebookListeners.forEach((l) => l());
+}
+
 const BEE_MODEL_URL =
   "https://tevlgufdcqshlbvwfhey.supabase.co/storage/v1/object/public/agri.assets/bee05Sml.glb";
 
@@ -146,11 +158,14 @@ function renderPillolaIcon(name: PillolaDidattica["iconName"]) {
 }
 
 export function AcademyClient() {
-  const { calmMode, speakText } = useAccessibility();
+  const { level, calmMode, dyslexiaFont, speakText, stopSpeech } =
+    useAccessibility();
 
   const modelViewerRef = useRef<HTMLElement | null>(null);
   const [activeRoom, setActiveRoom] = useState<AcademyRoom>("pillole");
-  const [registroEta, setRegistroEta] = useState<RegistroEta>("primaria");
+  const [registroEta, setRegistroEta] = useState<RegistroEta>(
+    level === "avanzato" ? "medie" : "primaria"
+  );
   const [fasciaFilter, setFasciaFilter] = useState<"tutte" | FasciaScolastica>(
     "tutte"
   );
@@ -169,11 +184,21 @@ export function AcademyClient() {
   const [thinglinkTab, setThinglinkTab] = useState<"dino" | "api">("dino");
   const [arFeedback, setArFeedback] = useState<string | null>(null);
 
+  const registroEffettivo: RegistroEta = dyslexiaFont
+    ? "primaria"
+    : registroEta;
+
+  function handleSelectRoom(room: AcademyRoom) {
+    stopSpeech();
+    setActiveRoom(room);
+  }
+
   function toggleExploredPill(pillId: string) {
     toggleExploredInStorage(pillId);
   }
 
   function handleOpenLinkedGame(gameId: GameTabId) {
+    stopSpeech();
     setSelectedGame(gameId);
     setActiveRoom("giochi");
     window.scrollTo({ top: 0, behavior: calmMode ? "auto" : "smooth" });
@@ -220,8 +245,8 @@ export function AcademyClient() {
           <h1 className="font-editorial mt-2 text-3xl font-semibold text-[#1f2d26] sm:text-4xl">
             Esplora, Gioca e Impara con la Terra — Una Cosa alla Volta
           </h1>
-          <p className="mt-3 text-base leading-relaxed text-[#4d5e55]">
-            {registroEta === "primaria"
+          <p className="mt-3 text-base leading-relaxed text-[#45554d]">
+            {registroEffettivo === "primaria"
               ? "Scegli una sola attività alla volta con calma: pillole illustrate sulla terra, giochini senza timer, l'Ape 3D o le storie del Salento."
               : "Percorso modulare per la Scuola Secondaria di I grado: approfondimenti critici su suolo, acqua, filiera e biodiversità, laboratori interattivi e strumenti 3D senza sovraccarico sensoriale."}
           </p>
@@ -229,10 +254,26 @@ export function AcademyClient() {
 
         {/* Taccuino del Custode (feedback calmo e non competitivo) */}
         <div className="rounded-3xl border border-[#d6e4dc] bg-[#f4f9f6] p-4 sm:min-w-[260px]">
-          <p className="text-xs font-bold tracking-wide text-[#2d5a47] uppercase">
-            Taccuino del Custode
-          </p>
-          <p className="mt-1 text-sm font-semibold text-[#1f2d26]">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-bold tracking-wide text-[#2d5a47] uppercase">
+              Taccuino del Custode
+            </p>
+            {exploredPills.length > 0 && (
+              <button
+                type="button"
+                onClick={clearExploredInStorage}
+                className="rounded-lg border border-[#c7ddd0] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#2d5a47] hover:bg-[#edf4f0]"
+              >
+                Azzera
+              </button>
+            )}
+          </div>
+          <p
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className="mt-1 text-sm font-semibold text-[#1f2d26]"
+          >
             Pillole esplorate: {exploredPills.length} di{" "}
             {PILLOLE_DIDATTICHE.length}
           </p>
@@ -396,7 +437,7 @@ export function AcademyClient() {
               key={room.id}
               type="button"
               aria-current={active ? "page" : undefined}
-              onClick={() => setActiveRoom(room.id)}
+              onClick={() => handleSelectRoom(room.id)}
               className={`flex min-h-[64px] items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors ${
                 active
                   ? "border-[#2d5a47] bg-[#2d5a47] text-white"
@@ -472,11 +513,11 @@ export function AcademyClient() {
                 openVideoId === pillola.id && Boolean(pillola.videoId);
               const isExplored = exploredPills.includes(pillola.id);
               const testoAttivo =
-                registroEta === "primaria"
+                registroEffettivo === "primaria"
                   ? pillola.testoPrimaria
                   : pillola.testoMedie;
               const audioAttivo =
-                registroEta === "primaria"
+                registroEffettivo === "primaria"
                   ? pillola.audioTextPrimaria
                   : pillola.audioTextMedie;
 

@@ -9,6 +9,7 @@ import React, {
   useSyncExternalStore,
   useState,
 } from "react";
+import { usePathname } from "next/navigation";
 import type { TextScale, UserLevel } from "@/types/inclusione";
 
 export interface AccessibilityPrefs {
@@ -189,6 +190,8 @@ export function AccessibilityProvider({
     };
   }, []);
 
+  const pathname = usePathname();
+
   const stopSpeech = useCallback(() => {
     abortRef.current?.abort();
     abortRef.current = null;
@@ -204,6 +207,13 @@ export function AccessibilityProvider({
     setIsSpeaking(false);
     setIsPaused(false);
   }, []);
+
+  // Ferma la lettura vocale quando si cambia pagina
+  useEffect(() => {
+    return () => {
+      stopSpeech();
+    };
+  }, [pathname, stopSpeech]);
 
   const speakWithBrowserFallback = useCallback(
     (clean: string) => {

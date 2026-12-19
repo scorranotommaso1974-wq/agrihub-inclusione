@@ -79,6 +79,17 @@ html[data-calm="true"] img {
   filter: saturate(0.85) contrast(0.95);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* Focus visibile e rassicurante da tastiera */
 :focus-visible {
   outline: 3px solid var(--accent-ochre);

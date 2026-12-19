@@ -53,9 +53,11 @@ export async function fetchCondizioniCampoTaviano(): Promise<MeteoCampoTaviano> 
           WEATHER_DESC[Number(c.weather_code)] ?? "Variabile mediterraneo";
         fallback.aggiornato = new Date().toISOString();
       }
+    } else {
+      fallback.fonteSensore = "Dati di riferimento offline (Open-Meteo non raggiungibile)";
     }
   } catch {
-    // Mantiene valori di riferimento se Open-Meteo non è raggiungibile
+    fallback.fonteSensore = "Dati di riferimento offline (Open-Meteo non raggiungibile)";
   }
 
   // Arricchimento opzionale con sensori reali di campo dalla tabella Dati_Smart (se popolata)
