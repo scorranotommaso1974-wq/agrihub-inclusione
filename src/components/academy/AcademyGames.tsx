@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useAccessibility } from "@/context/AccessibilityContext";
+import { DinoMurettiGame } from "@/components/academy/DinoMurettiGame";
 import {
   GIOCO_CUSTODE_SCENARI,
   GIOCO_SEQUENZE,
@@ -21,6 +22,7 @@ import {
   ShieldCheck,
   ArrowRight,
   HeartHandshake,
+  Gamepad2,
 } from "lucide-react";
 
 // Ordine deterministico mescolato (evita mismatch SSR/client e resta chiaro)
@@ -206,9 +208,9 @@ export function AcademyGames({
         </div>
       </div>
 
-      {/* Selettore dei 3 giochi (uno alla volta per ridurre il sovraccarico visivo) */}
+      {/* Selettore dei 4 giochi (uno alla volta per ridurre il sovraccarico visivo) */}
       <div
-        className="mt-6 grid gap-3 sm:grid-cols-3"
+        className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
         role="tablist"
         aria-label="Scegli un gioco didattico"
       >
@@ -231,7 +233,7 @@ export function AcademyGames({
                 activeGame === "stagioni" ? "text-[#d9ebe1]" : "text-[#5b6b62]"
               }`}
             >
-              Primo Ciclo (Primaria)
+              Primaria (6–10)
             </p>
           </div>
         </button>
@@ -279,7 +281,33 @@ export function AcademyGames({
                 activeGame === "custode" ? "text-[#d9ebe1]" : "text-[#5b6b62]"
               }`}
             >
-              Scuole Medie & Primaria
+              Medie & Primaria
+            </p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeGame === "dino_muretti"}
+          onClick={() => setActiveGame("dino_muretti")}
+          className={`flex min-h-[56px] items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors ${
+            activeGame === "dino_muretti"
+              ? "border-[#2d5a47] bg-[#2d5a47] text-white"
+              : "border-[#ded9cc] bg-[#fbfaf6] text-[#1f2d26] hover:bg-[#f2efe6]"
+          }`}
+        >
+          <Gamepad2 className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <div>
+            <p className="text-sm font-bold">4. Dino tra i Muretti</p>
+            <p
+              className={`text-xs ${
+                activeGame === "dino_muretti"
+                  ? "text-[#d9ebe1]"
+                  : "text-[#5b6b62]"
+              }`}
+            >
+              Platform Calmo 2D
             </p>
           </div>
         </button>
@@ -725,6 +753,15 @@ export function AcademyGames({
               </span>
             </div>
           )}
+        </div>
+      )}
+
+      {/* ====================================================================
+          PANNELLO GIOCO 4: DINO TRA I MURETTI A SECCO (PLATFORM CALMO 2D)
+          ==================================================================== */}
+      {activeGame === "dino_muretti" && (
+        <div role="tabpanel">
+          <DinoMurettiGame />
         </div>
       )}
     </section>

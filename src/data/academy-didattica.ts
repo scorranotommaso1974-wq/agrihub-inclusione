@@ -1,5 +1,5 @@
 export type FasciaScolastica = "primaria" | "medie" | "entrambe";
-export type GameTabId = "stagioni" | "sequenze" | "custode";
+export type GameTabId = "stagioni" | "sequenze" | "custode" | "dino_muretti";
 
 export interface PillolaDidattica {
   id: string;
