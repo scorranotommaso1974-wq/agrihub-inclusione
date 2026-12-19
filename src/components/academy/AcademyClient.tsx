@@ -4,6 +4,12 @@ import Script from "next/script";
 import { useRef, useState } from "react";
 import { useAccessibility } from "@/context/AccessibilityContext";
 import { MetaQuestViewer } from "@/components/academy/MetaQuestViewer";
+import { AcademyGames } from "@/components/academy/AcademyGames";
+import {
+  PILLOLE_DIDATTICHE,
+  type FasciaScolastica,
+  type PillolaDidattica,
+} from "@/data/academy-didattica";
 import {
   Volume2,
   Compass,
@@ -14,6 +20,14 @@ import {
   Leaf,
   Flower2,
   Box,
+  Sprout,
+  Droplets,
+  Sun,
+  Bug,
+  Utensils,
+  Footprints,
+  PlayCircle,
+  X,
 } from "lucide-react";
 
 const BEE_MODEL_URL =
@@ -48,6 +62,27 @@ const STORIA_APE =
 const STORIA_NUVOLE_ROSA =
   "Il Tesoro di Dino e Rosy: Nuvole Rosa. Una mattina di primavera Dino e Rosy camminarono lungo i muretti a secco del Salento e scoprirono i peschi in fiore. Sembravano tante nuvole rosa morbide appoggiate sui rami, pronte a trasformarsi in frutti profumati d'estate.";
 
+function renderPillolaIcon(name: PillolaDidattica["iconName"]) {
+  switch (name) {
+    case "leaf":
+      return <Leaf className="h-3.5 w-3.5" aria-hidden="true" />;
+    case "sparkles":
+      return <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />;
+    case "sprout":
+      return <Sprout className="h-3.5 w-3.5" aria-hidden="true" />;
+    case "droplets":
+      return <Droplets className="h-3.5 w-3.5" aria-hidden="true" />;
+    case "sun":
+      return <Sun className="h-3.5 w-3.5" aria-hidden="true" />;
+    case "flower":
+      return <Flower2 className="h-3.5 w-3.5" aria-hidden="true" />;
+    case "bug":
+      return <Bug className="h-3.5 w-3.5" aria-hidden="true" />;
+    case "utensils":
+      return <Utensils className="h-3.5 w-3.5" aria-hidden="true" />;
+  }
+}
+
 export function AcademyClient() {
   const { level, calmMode, speakText } = useAccessibility();
   const isBase = level === "base";
@@ -55,6 +90,15 @@ export function AcademyClient() {
   const modelViewerRef = useRef<HTMLElement | null>(null);
   const [thinglinkTab, setThinglinkTab] = useState<"dino" | "api">("dino");
   const [arFeedback, setArFeedback] = useState<string | null>(null);
+  const [fasciaFilter, setFasciaFilter] = useState<"tutte" | FasciaScolastica>(
+    "tutte"
+  );
+  const [openVideoId, setOpenVideoId] = useState<string | null>(null);
+
+  const pilloleFiltrate = PILLOLE_DIDATTICHE.filter((p) => {
+    if (fasciaFilter === "tutte") return true;
+    return p.fascia === fasciaFilter || p.fascia === "entrambe";
+  });
 
   function handleActivateBeeAR() {
     const mv = modelViewerRef.current as
@@ -93,70 +137,166 @@ export function AcademyClient() {
         </h1>
         <p className="mt-3 text-base leading-relaxed text-[#4d5e55]">
           {isBase
-            ? "Qui trovi i nostri giochi tranquilli, l'Ape in 3D che puoi portare nella tua stanza, le storie di Dino e Rosy e i tour a 360 gradi delle campagne di Taviano."
-            : "Tutti i materiali multimediali di Agri-Academy integrati in un'interfaccia calma e accessibile: scenari ThingLink, modello 3D/AR WebXR compatibile con Meta Quest e smartphone, LearningApps e video didattici senza autoplay invasivo."}
+            ? "Qui trovi pillole semplici sulla terra, giochi tranquilli senza fretta, l'Ape in 3D che puoi portare nella tua stanza, le storie di Dino e Rosy e i tour a 360 gradi delle campagne di Taviano."
+            : "Percorso didattico inclusivo per il primo ciclo (Primaria) e le Scuole Medie: pillole sul legame con la terra, mini-giochi accessibili per neurodivergenti, scenari ThingLink, modello 3D/AR WebXR compatibile con Meta Quest e video senza autoplay invasivo."}
         </p>
       </header>
 
-      {/* 1. Pillole di Energia (da Academy.html, in stile calmo e con voce umana) */}
-      <section className="mt-8 grid gap-4 md:grid-cols-2" aria-label="Pillole di energia">
-        <div className="flex flex-col justify-between rounded-3xl border border-[#ded9cc] bg-white p-6">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#f6ecdf] px-3 py-1 text-xs font-bold text-[#7b5120]">
-              <Leaf className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Pillola 1 · Filiera Corta</span>
-            </span>
-            <h2 className="font-editorial mt-3 text-xl font-semibold text-[#1f2d26]">
-              Perché scegliere il Km 0?
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#4d5e55]">
-              Perché la frutta e gli ortaggi di Taviano non devono viaggiare per
-              migliaia di chilometri: arrivano freschissimi, più buoni e fanno
-              respirare meglio l&apos;aria del nostro pianeta.
+      {/* 1. Pillole Didattiche sul Legame con la Terra (Primaria & Medie) */}
+      <section className="mt-8" aria-label="Pillole didattiche sul legame con la terra">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold tracking-wider text-[#7b5120] uppercase">
+              Pillole Didattiche · Legame con la Terra
             </p>
+            <h2 className="font-editorial mt-1 text-2xl font-semibold text-[#1f2d26]">
+              Scopri la Natura un Passo alla Volta
+            </h2>
           </div>
-          <button
-            type="button"
-            onClick={() =>
-              speakText(
-                "Perché scegliere il chilometro zero? Perché i prodotti di Taviano non viaggiano dall'altra parte del mondo e arrivano freschissimi, aiutando la natura."
-              )
-            }
-            className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-xl border border-[#3b6b82] bg-[#f4f8fa] px-3.5 py-2 text-xs font-semibold text-[#2d5366] hover:bg-[#e5eff4]"
+
+          <div
+            className="flex flex-wrap gap-2"
+            role="group"
+            aria-label="Filtra pillole per fascia scolastica"
           >
-            <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Ascolta pillola</span>
-          </button>
+            {(
+              [
+                { id: "tutte", label: "Tutte le pillole" },
+                { id: "primaria", label: "Primo Ciclo (Primaria)" },
+                { id: "medie", label: "Scuole Medie" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                aria-pressed={fasciaFilter === opt.id}
+                onClick={() => setFasciaFilter(opt.id)}
+                className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                  fasciaFilter === opt.id
+                    ? "border-[#2d5a47] bg-[#2d5a47] text-white"
+                    : "border-[#ded9cc] bg-white text-[#1f2d26] hover:bg-[#f7f5ee]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="flex flex-col justify-between rounded-3xl border border-[#ded9cc] bg-white p-6">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#edf4f0] px-3 py-1 text-xs font-bold text-[#2d5a47]">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Pillola 2 · Dino-Eroe</span>
-            </span>
-            <h2 className="font-editorial mt-3 text-xl font-semibold text-[#1f2d26]">
-              Diventa un Custode della Natura
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#4d5e55]">
-              Mangiando frutta di stagione del nostro Salento aiuti le api, gli
-              agricoltori del paese e la biodiversità delle nostre campagne.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() =>
-              speakText(
-                "Dino Eroe: mangiando frutta locale e di stagione aiuti le api, gli agricoltori di Taviano e tutta la natura del Salento."
-              )
-            }
-            className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-xl border border-[#3b6b82] bg-[#f4f8fa] px-3.5 py-2 text-xs font-semibold text-[#2d5366] hover:bg-[#e5eff4]"
-          >
-            <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Ascolta pillola</span>
-          </button>
+        <div className="mt-5 grid gap-5 md:grid-cols-2">
+          {pilloleFiltrate.map((pillola) => {
+            const isVideoOpen = openVideoId === pillola.id && Boolean(pillola.videoId);
+            return (
+              <article
+                key={pillola.id}
+                className="flex flex-col justify-between overflow-hidden rounded-3xl border border-[#ded9cc] bg-white"
+              >
+                <div>
+                  {/* Immagine illustrata o Pillola Video on-demand (zero autoplay) */}
+                  <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[#ece7da] bg-[#f7f5ee]">
+                    {isVideoOpen && pillola.videoId ? (
+                      <iframe
+                        className="h-full w-full"
+                        src={`https://www.youtube.com/embed/${pillola.videoId}`}
+                        title={pillola.videoTitle ?? pillola.titolo}
+                        loading="lazy"
+                        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      />
+                    ) : (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={pillola.imageUrl}
+                        alt={pillola.imageAlt}
+                        loading="lazy"
+                        className="h-full w-full object-cover"
+                      />
+                    )}
+                  </div>
+
+                  <div className="p-6 pb-0">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold ${pillola.accentBg} ${pillola.accentText}`}
+                      >
+                        {renderPillolaIcon(pillola.iconName)}
+                        <span>
+                          Pillola {pillola.numero} · {pillola.categoria}
+                        </span>
+                      </span>
+                      <span className="rounded-lg border border-[#e5e1d5] bg-[#fbfaf6] px-2.5 py-0.5 text-[11px] font-semibold text-[#5b6b62]">
+                        {pillola.fasciaLabel}
+                      </span>
+                    </div>
+
+                    <h3 className="font-editorial mt-3 text-xl font-semibold text-[#1f2d26]">
+                      {pillola.titolo}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#4d5e55]">
+                      {isBase ? pillola.testoBase : pillola.testoApprofondito}
+                    </p>
+
+                    <div className="mt-4 flex items-start gap-2 rounded-2xl border border-[#e6e2d6] bg-[#fbfaf6] p-3">
+                      <Footprints
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#2d5a47]"
+                        aria-hidden="true"
+                      />
+                      <p className="text-xs leading-relaxed text-[#33463d]">
+                        <strong>Piccola sfida reale:</strong>{" "}
+                        {pillola.sfidaPratica}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 p-6 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => speakText(pillola.audioText)}
+                    className="inline-flex w-fit items-center gap-1.5 rounded-xl border border-[#3b6b82] bg-[#f4f8fa] px-3.5 py-2 text-xs font-semibold text-[#2d5366] hover:bg-[#e5eff4]"
+                  >
+                    <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Ascolta pillola</span>
+                  </button>
+
+                  {pillola.videoId && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOpenVideoId(isVideoOpen ? null : pillola.id)
+                      }
+                      aria-pressed={isVideoOpen}
+                      className={`inline-flex w-fit items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold ${
+                        isVideoOpen
+                          ? "border-[#2d5a47] bg-[#2d5a47] text-white"
+                          : "border-[#b87d3b] bg-[#fbf5ec] text-[#7b5120] hover:bg-[#f6ecdf]"
+                      }`}
+                    >
+                      {isVideoOpen ? (
+                        <>
+                          <X className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Chiudi video</span>
+                        </>
+                      ) : (
+                        <>
+                          <PlayCircle
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
+                          <span>Guarda pillola video</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
+              </article>
+            );
+          })}
         </div>
       </section>
+
+      {/* 1b. Giochini Didattici Inclusivi (Primaria & Medie, neurodivergenti-friendly) */}
+      <AcademyGames />
 
       {/* 2. Modulo WebXR Meta Quest (360° Reale + Realtà Mista Passthrough) */}
       <div className="mt-10">
