@@ -1,4 +1,5 @@
 export type FasciaScolastica = "primaria" | "medie" | "entrambe";
+export type GameTabId = "stagioni" | "sequenze" | "custode";
 
 export interface PillolaDidattica {
   id: string;
@@ -6,10 +7,14 @@ export interface PillolaDidattica {
   categoria: string;
   fascia: FasciaScolastica;
   fasciaLabel: string;
+  tempoStimato: string;
+  obiettivoDocente: string;
   titolo: string;
-  testoBase: string;
-  testoApprofondito: string;
-  audioText: string;
+  testoPrimaria: string;
+  testoMedie: string;
+  spuntoDiscussione: string;
+  audioTextPrimaria: string;
+  audioTextMedie: string;
   sfidaPratica: string;
   accentBg: string;
   accentText: string;
@@ -17,6 +22,8 @@ export interface PillolaDidattica {
   imageAlt: string;
   videoId?: string;
   videoTitle?: string;
+  giocoCollegato: GameTabId;
+  giocoLabel: string;
   iconName:
     | "leaf"
     | "sparkles"
@@ -34,45 +41,61 @@ export const PILLOLE_DIDATTICHE: PillolaDidattica[] = [
     numero: 1,
     categoria: "Filiera Corta",
     fascia: "entrambe",
-    fasciaLabel: "Primaria & Medie",
-    titolo: "Perché scegliere il Km 0?",
-    testoBase:
-      "La frutta e gli ortaggi di Taviano non fanno lunghi viaggi in camion o aereo. Arrivano freschissimi, sono più buoni e mantengono l'aria più pulita.",
-    testoApprofondito:
-      "Scegliere prodotti a filiera corta riduce le emissioni di CO₂ legate al trasporto, sostiene gli agricoltori locali e preserva la freschezza nutrizionale degli alimenti raccolti a giusta maturazione.",
-    audioText:
-      "Pillola uno, filiera corta. Perché scegliere il chilometro zero? Perché i prodotti di Taviano non viaggiano dall'altra parte del mondo, arrivano freschissimi e aiutano l'aria e la natura.",
+    fasciaLabel: "Primaria & Medie (6–14 anni)",
+    tempoStimato: "5–10 min",
+    obiettivoDocente: "Comprendere filiera corta, stagionalità e impatto ambientale.",
+    titolo: "Perché parlare di Km 0?",
+    testoPrimaria:
+      "La frutta e gli ortaggi di Taviano crescono vicino a casa nostra. Arrivano freschi in tavola e ci fanno conoscere il lavoro degli agricoltori del paese.",
+    testoMedie:
+      "Il Km 0 riduce i passaggi tra campo e tavola e sostiene l'economia locale. Dal punto di vista ambientale, però, i chilometri non sono l'unico fattore: contano molto anche la stagionalità, il metodo di coltivazione (campo aperto vs serre riscaldate) e la riduzione degli sprechi.",
+    spuntoDiscussione:
+      "Secondo voi, inquina meno un pomodoro coltivato a 10 km in serra riscaldata d'inverno o un'arancia di stagione coltivata all'aperto a 80 km?",
+    audioTextPrimaria:
+      "Pillola uno, filiera corta. La frutta e gli ortaggi di Taviano crescono vicino a casa nostra. Arrivano freschi e ci fanno conoscere chi coltiva la nostra terra.",
+    audioTextMedie:
+      "Pillola uno, filiera corta. Il chilometro zero sostiene gli agricoltori locali, ma l'impatto ambientale dipende anche da stagionalità, metodo di coltivazione e sprechi. Un ottimo tema su cui discutere in classe.",
     sfidaPratica:
-      "A casa o a mensa, guarda da dove viene la frutta che mangi oggi: è cresciuta vicino a te?",
+      "A casa o a mensa, guarda l'etichetta della frutta di oggi: da dove arriva ed è di stagione?",
     accentBg: "bg-[#f6ecdf]",
     accentText: "text-[#7b5120]",
     imageUrl: "/images/academy/pillola-semi-stagioni.jpg",
     imageAlt: "Cesto di frutta, ortaggi e semi locali del Salento",
     videoId: "FVkAG1s4H00",
     videoTitle: "Pillola video: I frutti buoni del nostro territorio",
+    giocoCollegato: "custode",
+    giocoLabel: "Gioca: Custode della Terra",
     iconName: "leaf",
   },
   {
     id: "dino-eroe",
     numero: 2,
-    categoria: "Dino-Eroe",
+    categoria: "Custodi della Natura",
     fascia: "primaria",
-    fasciaLabel: "Primo Ciclo (Primaria)",
+    fasciaLabel: "Primaria (6–10 anni)",
+    tempoStimato: "5 min",
+    obiettivoDocente: "Avvicinare i più piccoli al rispetto della campagna locale.",
     titolo: "Diventa un Custode della Natura",
-    testoBase:
-      "Mangiando frutta di stagione del nostro Salento aiuti le api, gli agricoltori del paese e tutti gli animali che vivono nelle campagne.",
-    testoApprofondito:
-      "Ogni scelta quotidiana ha un impatto sull'ecosistema: preferire prodotti locali di stagione protegge la biodiversità rurale e valorizza il lavoro di chi cura il paesaggio salentino.",
-    audioText:
-      "Pillola due, Dino Eroe. Mangiando frutta locale e di stagione aiuti le api, gli agricoltori di Taviano e tutta la natura del Salento.",
+    testoPrimaria:
+      "Quando scegli frutta di stagione del nostro Salento, aiuti le api, gli agricoltori del paese e tutti gli animali che vivono nelle campagne.",
+    testoMedie:
+      "Ogni scelta alimentare quotidiana ha effetti sull'ecosistema rurale: preferire prodotti locali di stagione protegge la biodiversità delle campagne e valorizza chi cura il paesaggio.",
+    spuntoDiscussione:
+      "Quali piccoli gesti quotidiani a scuola possono aiutare la natura del nostro territorio?",
+    audioTextPrimaria:
+      "Pillola due, Custodi della Natura. Quando scegli frutta di stagione del Salento, aiuti le api, gli agricoltori e gli animali della campagna.",
+    audioTextMedie:
+      "Pillola due, Custodi della Natura. Le nostre scelte quotidiane influenzano il paesaggio rurale e la biodiversità del territorio.",
     sfidaPratica:
-      "Scegli un frutto di stagione per la tua merenda e ringrazia mentalmente la terra e le api che lo hanno reso possibile.",
+      "Scegli un frutto di stagione per la tua merenda e scopri il suo nome e il suo profumo.",
     accentBg: "bg-[#edf4f0]",
     accentText: "text-[#2d5a47]",
     imageUrl: "/images/salento-sensory-hero.jpg",
     imageAlt: "Paesaggio naturale e campagna del Salento",
     videoId: "JKOBJXJMIfg",
     videoTitle: "Pillola video: Scopriamo la campagna insieme",
+    giocoCollegato: "stagioni",
+    giocoLabel: "Gioca: Semina la Stagione",
     iconName: "sparkles",
   },
   {
@@ -80,20 +103,28 @@ export const PILLOLE_DIDATTICHE: PillolaDidattica[] = [
     numero: 3,
     categoria: "Suolo Vivo",
     fascia: "primaria",
-    fasciaLabel: "Primo Ciclo (Primaria)",
+    fasciaLabel: "Primaria (6–10 anni)",
+    tempoStimato: "5–8 min",
+    obiettivoDocente: "Scoprire il suolo come ecosistema vivo (lombrichi, radici, humus).",
     titolo: "La terra non è sporco: è un mondo vivo!",
-    testoBase:
-      "Sotto i nostri piedi vivono milioni di piccoli amici: lombrichi, radici e batteri buoni. Insieme trasformano le foglie secche in nutrimento per le piante.",
-    testoApprofondito:
-      "Un solo cucchiaino di suolo fertile contiene più microrganismi degli esseri umani sulla Terra. Lombrichi, funghi micorrizici e humus rendono il terreno soffice, capace di trattenere acqua e nutrire le colture senza chimica eccessiva.",
-    audioText:
-      "Pillola tre, suolo vivo. La terra non è sporco, è un mondo vivo! Sotto i nostri piedi lavorano lombrichi, radici e piccoli organismi che nutrono le piante ogni giorno.",
+    testoPrimaria:
+      "Sotto i nostri piedi vivono tanti piccoli aiutanti: lombrichi, radici e batteri buoni. Insieme trasformano le foglie secche in cibo per le piante.",
+    testoMedie:
+      "Un solo cucchiaino di suolo fertile ospita miliardi di microrganismi. Lombrichi, funghi micorrizici e sostanza organica (humus) mantengono il terreno poroso, trattengono l'acqua e riducono il bisogno di fertilizzanti chimici.",
+    spuntoDiscussione:
+      "Perché un terreno coperto di foglie ed erbe trattiene meglio l'acqua rispetto a un terreno nudo e compatto?",
+    audioTextPrimaria:
+      "Pillola tre, suolo vivo. La terra non è sporco, è un mondo vivo! Lombrichi e radici lavorano sotto i nostri piedi per nutrire le piante.",
+    audioTextMedie:
+      "Pillola tre, suolo vivo. Microrganismi, lombrichi e humus rendono il terreno fertile e capace di trattenere l'acqua in modo naturale.",
     sfidaPratica:
-      "Tocca con calma un po' di terra di un vaso o di un giardino: senti com'è fresca, soffice o profumata?",
+      "Tocca con calma un po' di terra di un vaso o di un giardino: è fresca, soffice o profumata?",
     accentBg: "bg-[#f3eee4]",
     accentText: "text-[#6b4c2a]",
     imageUrl: "/images/academy/pillola-suolo-vivo.jpg",
     imageAlt: "Illustrazione del suolo fertile con germoglio, radici e lombrico sorridente",
+    giocoCollegato: "custode",
+    giocoLabel: "Gioca: Missione Lombrichi",
     iconName: "sprout",
   },
   {
@@ -101,20 +132,28 @@ export const PILLOLE_DIDATTICHE: PillolaDidattica[] = [
     numero: 4,
     categoria: "Acqua & Paesaggio",
     fascia: "entrambe",
-    fasciaLabel: "Primaria & Medie",
+    fasciaLabel: "Primaria & Medie (6–14 anni)",
+    tempoStimato: "8–10 min",
+    obiettivoDocente: "Collegare architettura rurale salentina (muretti a secco) e risparmio idrico.",
     titolo: "Il segreto dell'acqua e dei muretti a secco",
-    testoBase:
-      "Nel Salento d'estate fa caldo e piove poco. I muretti a secco riparano le piante dal vento, custodiscono l'umidità e offrono casa a lucertole e insetti utili.",
-    testoApprofondito:
-      "I muretti a secco (Patrimonio UNESCO) e le antiche cisterne rappresentano ingegneria ecologica: rallentano il deflusso dell'acqua piovana, prevengono l'erosione del suolo e creano microhabitat fondamentali per la fauna rurale.",
-    audioText:
-      "Pillola quattro, acqua e paesaggio. Nel Salento i muretti a secco riparano le piante dal vento, aiutano la terra a trattenere l'umidità e ospitano tanti piccoli animali utili.",
+    testoPrimaria:
+      "Nel Salento d'estate fa caldo e piove poco. I muretti a secco riparano le piante dal vento, tengono la terra umida e danno casa a lucertole e insetti utili.",
+    testoMedie:
+      "I muretti a secco (Patrimonio UNESCO) e le antiche cisterne sono opere di ingegneria ecologica: rallentano il deflusso della pioggia, prevengono l'erosione del suolo e creano microhabitat fondamentali per la fauna locale.",
+    spuntoDiscussione:
+      "In un clima sempre più caldo e arido, cosa può imparare l'agricoltura moderna dalle tecniche tradizionali del Salento?",
+    audioTextPrimaria:
+      "Pillola quattro, acqua e paesaggio. I muretti a secco del Salento riparano le piante dal vento, custodiscono l'umidità e ospitano piccoli animali utili.",
+    audioTextMedie:
+      "Pillola quattro, acqua e paesaggio. I muretti a secco Patrimonio UNESCO prevengono l'erosione, rallentano l'acqua piovana e proteggono la biodiversità rurale.",
     sfidaPratica:
       "Quando annaffi una pianta, fallo la mattina presto o la sera: così l'acqua non evapora subito al sole.",
     accentBg: "bg-[#e9f2f6]",
     accentText: "text-[#2d5366]",
     imageUrl: "/images/academy/pillola-muretti-acqua.jpg",
     imageAlt: "Illustrazione di muretti a secco salentini, ulivi e orto irrigato con cura",
+    giocoCollegato: "custode",
+    giocoLabel: "Gioca: Risparmio Idrico",
     iconName: "droplets",
   },
   {
@@ -122,14 +161,20 @@ export const PILLOLE_DIDATTICHE: PillolaDidattica[] = [
     numero: 5,
     categoria: "Ritmo delle Stagioni",
     fascia: "primaria",
-    fasciaLabel: "Primo Ciclo (Primaria)",
+    fasciaLabel: "Primaria (6–10 anni)",
+    tempoStimato: "5–8 min",
+    obiettivoDocente: "Riconoscere il ciclo stagionale di frutta e ortaggi.",
     titolo: "Perché le fragole non crescono a gennaio?",
-    testoBase:
+    testoPrimaria:
       "Ogni pianta ha il suo tempo, proprio come noi. In inverno riposa sotto la terra fredda, in primavera fiorisce e in estate regala frutti dolci grazie al sole.",
-    testoApprofondito:
-      "Rispettare la stagionalità significa seguire il ciclo biologico naturale delle colture senza forzarle in serre riscaldate ad alto consumo energetico. Frutta e verdura di stagione hanno anche più vitamine e sapore.",
-    audioText:
-      "Pillola cinque, ritmo delle stagioni. Ogni pianta ha il suo tempo: d'inverno riposa, in primavera fiorisce e con il sole matura frutti dolci e ricchi di vitamine.",
+    testoMedie:
+      "Seguire la stagionalità rispetta il ciclo biologico delle piante evitando coltivazioni forzate in serre riscaldate ad alto consumo energetico. Inoltre, la frutta raccolta nella sua stagione naturale ha un profilo nutrizionale più ricco.",
+    spuntoDiscussione:
+      "Perché oggi al supermercato troviamo quasi tutti i frutti tutto l'anno? Quali vantaggi e quali costi comporta?",
+    audioTextPrimaria:
+      "Pillola cinque, ritmo delle stagioni. Ogni pianta ha il suo tempo: d'inverno riposa, in primavera fiorisce e con il sole matura frutti dolci.",
+    audioTextMedie:
+      "Pillola cinque, ritmo delle stagioni. Rispettare i cicli naturali delle piante riduce il consumo energetico delle serre riscaldate e migliora la qualità nutrizionale.",
     sfidaPratica:
       "Chiedi a un nonno o a un familiare qual era il suo frutto preferito d'estate quando aveva la tua età.",
     accentBg: "bg-[#fdf3e3]",
@@ -138,6 +183,8 @@ export const PILLOLE_DIDATTICHE: PillolaDidattica[] = [
     imageAlt: "Piante e frutti di stagione del territorio salentino",
     videoId: "BG6GAbl3560",
     videoTitle: "Pillola video: Amici della natura e delle stagioni",
+    giocoCollegato: "stagioni",
+    giocoLabel: "Gioca: Semina la Stagione",
     iconName: "sun",
   },
   {
@@ -145,14 +192,20 @@ export const PILLOLE_DIDATTICHE: PillolaDidattica[] = [
     numero: 6,
     categoria: "Impollinatori",
     fascia: "entrambe",
-    fasciaLabel: "Primaria & Medie",
+    fasciaLabel: "Primaria & Medie (6–14 anni)",
+    tempoStimato: "5–10 min",
+    obiettivoDocente: "Comprendere il ruolo ecologico di api e insetti impollinatori.",
     titolo: "Il patto silenzioso tra fiori, api e cibo",
-    testoBase:
+    testoPrimaria:
       "Senza api, farfalle e bombi non avremmo ciliegie, pomodori, zucchine o pesche. Volando di fiore in fiore portano il polline e fanno nascere i frutti.",
-    testoApprofondito:
-      "Circa il 75% delle colture alimentari mondiali dipende almeno in parte dagli insetti impollinatori. Lasciare fasce di fiori spontanei ai bordi dei campi e ridurre i pesticidi è essenziale per la sicurezza alimentare.",
-    audioText:
-      "Pillola sei, impollinatori. Senza api, farfalle e bombi non avremmo gran parte della nostra frutta e verdura. Proteggere i fiori spontanei vuol dire proteggere il nostro cibo.",
+    testoMedie:
+      "Circa il 75% delle colture alimentari mondiali dipende almeno in parte dagli impollinatori. Lasciare fasce di fiori spontanei ai bordi dei campi e ridurre i pesticidi di sintesi è decisivo per la sicurezza alimentare.",
+    spuntoDiscussione:
+      "Cosa succederebbe alla nostra dieta quotidiana se gli insetti impollinatori diminuissero drasticamente?",
+    audioTextPrimaria:
+      "Pillola sei, impollinatori. Api, farfalle e bombi portano il polline di fiore in fiore e fanno nascere tanta frutta e verdura.",
+    audioTextMedie:
+      "Pillola sei, impollinatori. Circa tre quarti delle colture alimentari dipendono dagli insetti impollinatori: proteggere i fiori spontanei protegge il nostro cibo.",
     sfidaPratica:
       "Pianta sul balcone o nell'orto scolastico un vasetto di rosmarino, lavanda o basilico: le api lo adorano!",
     accentBg: "bg-[#f8efe2]",
@@ -161,6 +214,8 @@ export const PILLOLE_DIDATTICHE: PillolaDidattica[] = [
     imageAlt: "Illustrazione di un'ape che impollina fiori bianchi di ciliegio e rosmarino",
     videoId: "2DjRrZNAIT0",
     videoTitle: "Pillola video: Dai fiori bianchi alle ciliegie con l'Ape",
+    giocoCollegato: "sequenze",
+    giocoLabel: "Gioca: Dal Fiore alla Ciliegia",
     iconName: "bug",
   },
   {
@@ -168,20 +223,28 @@ export const PILLOLE_DIDATTICHE: PillolaDidattica[] = [
     numero: 7,
     categoria: "Semi & Biodiversità",
     fascia: "medie",
-    fasciaLabel: "Scuole Medie",
+    fasciaLabel: "Scuole Medie (11–14 anni)",
+    tempoStimato: "10 min",
+    obiettivoDocente: "Introdurre l'agrobiodiversità e l'adattamento climatico delle varietà locali.",
     titolo: "Ogni seme è una memoria antica del territorio",
-    testoBase:
-      "Esistono tanti tipi diversi di pomodori, ulivi e legumi locali. Custodire i semi antichi aiuta le piante a resistere meglio al caldo e alle malattie.",
-    testoApprofondito:
-      "L'agrobiodiversità è la nostra assicurazione contro i cambiamenti climatici: le varietà locali salentine (come il pomodoro regina, i legumi di Zollino o gli antichi fichi) si sono adattate per secoli a terreni aridi e ventosi.",
-    audioText:
-      "Pillola sette, semi e biodiversità. Custodire i semi antichi del Salento protegge varietà locali abituate al nostro clima caldo e rende l'agricoltura più forte e sostenibile.",
+    testoPrimaria:
+      "Esistono tanti tipi diversi di pomodori, ulivi e fagioli. Custodire i semi antichi aiuta le piante a crescere bene anche quando fa molto caldo.",
+    testoMedie:
+      "L'agrobiodiversità è la nostra assicurazione contro i cambiamenti climatici: varietà locali salentine (come il pomodoro regina o i legumi tradizionali) si sono adattate per secoli a terreni aridi e ventosi, risultando più resilienti delle monocolture.",
+    spuntoDiscussione:
+      "Perché coltivare un'unica varietà identica su grandi estensioni è più rischioso rispetto a custodire molte varietà diverse?",
+    audioTextPrimaria:
+      "Pillola sette, semi e biodiversità. Custodire tanti semi diversi aiuta le piante a crescere forti nel nostro clima.",
+    audioTextMedie:
+      "Pillola sette, semi e biodiversità. Le varietà locali salentine sono il risultato di secoli di adattamento al caldo e alla siccità e rappresentano una risorsa chiave per l'agricoltura futura.",
     sfidaPratica:
-      "Fai una piccola ricerca in classe su un ortaggio o un frutto tipico del tuo comune e scopri la sua storia.",
+      "Fai una breve ricerca in classe su un ortaggio o un frutto tipico del tuo comune e scopri la sua storia.",
     accentBg: "bg-[#edf4f0]",
     accentText: "text-[#2d5a47]",
     imageUrl: "/images/academy/pillola-semi-stagioni.jpg",
     imageAlt: "Illustrazione di semi locali, pomodori, olive e frutta del Salento",
+    giocoCollegato: "sequenze",
+    giocoLabel: "Gioca: Dal Seme al Piatto",
     iconName: "flower",
   },
   {
@@ -189,20 +252,28 @@ export const PILLOLE_DIDATTICHE: PillolaDidattica[] = [
     numero: 8,
     categoria: "Cibo & Rispetto",
     fascia: "medie",
-    fasciaLabel: "Scuole Medie",
+    fasciaLabel: "Scuole Medie (11–14 anni)",
+    tempoStimato: "10 min",
+    obiettivoDocente: "Collegare spreco alimentare, impronta idrica e agricoltura sociale.",
     titolo: "Dal campo alla mensa: il valore di ciò che mangiamo",
-    testoBase:
+    testoPrimaria:
       "Dietro ogni frutto ci sono mesi di sole, acqua e lavoro delle persone. Non sprecare il cibo significa rispettare la terra e chi la coltiva.",
-    testoApprofondito:
-      "Quando buttiamo cibo, sprechiamo anche l'acqua, il suolo fertile e l'energia usati per produrlo. Un'agricoltura inclusiva e sociale unisce tutela ambientale, dignità del lavoro e riduzione degli sprechi alimentari.",
-    audioText:
-      "Pillola otto, cibo e rispetto. Dietro ogni frutto ci sono acqua, sole e il lavoro degli agricoltori. Ridurre gli sprechi è il primo gesto per rispettare la terra.",
+    testoMedie:
+      "Quando sprechiamo cibo, sprechiamo anche l'acqua, il suolo fertile e l'energia usati per produrlo (impronta ecologica). L'agricoltura sociale unisce tutela ambientale, dignità del lavoro inclusivo ed economia circolare.",
+    spuntoDiscussione:
+      "In mensa scolastica, quali soluzioni pratiche potremmo proporre per ridurre gli avanzi senza rinunciare a mangiare bene?",
+    audioTextPrimaria:
+      "Pillola otto, cibo e rispetto. Dietro ogni frutto ci sono acqua, sole e il lavoro degli agricoltori. Non sprecare il cibo è un gesto di rispetto.",
+    audioTextMedie:
+      "Pillola otto, cibo e rispetto. Lo spreco alimentare coinvolge acqua, energia e lavoro umano. Ridurlo e trasformare gli scarti in compost chiude il cerchio in modo sostenibile.",
     sfidaPratica:
       "Osserva per una settimana se avanzi cibo: prova a chiedere porzioni giuste e trasforma la frutta matura in frullati.",
     accentBg: "bg-[#f3eef8]",
     accentText: "text-[#513b6e]",
     imageUrl: "/images/academy/pillola-muretti-acqua.jpg",
     imageAlt: "Orto coltivato con cura tra i muretti a secco del Salento",
+    giocoCollegato: "custode",
+    giocoLabel: "Gioca: Economia Circolare",
     iconName: "utensils",
   },
 ];
@@ -338,7 +409,7 @@ export const GIOCO_SEQUENZE: SequenzaStoria[] = [
   {
     id: "ciliegia-ape",
     titolo: "Dal Fiore alla Ciliegia con l'Ape",
-    fascia: "Primo Ciclo (Primaria)",
+    fascia: "Primaria (6–10 anni)",
     intro:
       "Tocca le 4 carte nell'ordine giusto per raccontare come nasce una ciliegia di Taviano.",
     steps: [
@@ -375,7 +446,7 @@ export const GIOCO_SEQUENZE: SequenzaStoria[] = [
   {
     id: "olio-salento",
     titolo: "Dall'Ulivo all'Olio del Salento",
-    fascia: "Primaria & Medie",
+    fascia: "Primaria & Medie (6–14 anni)",
     intro:
       "Metti in ordine le 4 fasi che trasformano le olive degli alberi secolari in olio extravergine.",
     steps: [
@@ -412,7 +483,7 @@ export const GIOCO_SEQUENZE: SequenzaStoria[] = [
   {
     id: "pomodoro-orto",
     titolo: "Il Viaggio del Pomodoro nell'Orto",
-    fascia: "Scuole Medie",
+    fascia: "Scuole Medie (11–14 anni)",
     intro:
       "Ricostruisci la filiera corta del pomodoro, dal seme custodito fino alla tavola senza sprechi.",
     steps: [
@@ -471,7 +542,7 @@ export const GIOCO_CUSTODE_SCENARI: ScenarioCustode[] = [
   {
     id: "acqua-orto",
     tema: "Risparmio Idrico",
-    fascia: "Primaria & Medie",
+    fascia: "Primaria & Medie (6–14 anni)",
     situazione:
       "È una giornata calda di luglio nell'orto scolastico. Quando conviene annaffiare le piantine per non sprecare acqua?",
     opzioni: [
@@ -501,7 +572,7 @@ export const GIOCO_CUSTODE_SCENARI: ScenarioCustode[] = [
   {
     id: "lombrichi",
     tema: "Suolo Vivo",
-    fascia: "Primo Ciclo (Primaria)",
+    fascia: "Primaria (6–10 anni)",
     situazione:
       "Mentre prepari la terra dell'orto scolastico trovi due lombrichi. Che cosa fai?",
     opzioni: [
@@ -524,7 +595,7 @@ export const GIOCO_CUSTODE_SCENARI: ScenarioCustode[] = [
   {
     id: "fiori-bordi",
     tema: "Biodiversità",
-    fascia: "Scuole Medie",
+    fascia: "Scuole Medie (11–14 anni)",
     situazione:
       "Ai bordi di un campo coltivato crescono fiori spontanei come margherite, trifoglio e borragine. Qual è la scelta più amica della terra?",
     opzioni: [
@@ -547,30 +618,30 @@ export const GIOCO_CUSTODE_SCENARI: ScenarioCustode[] = [
   {
     id: "merenda-km0",
     tema: "Filiera Corta & Stagionalità",
-    fascia: "Scuole Medie",
+    fascia: "Scuole Medie (11–14 anni)",
     situazione:
-      "A gennaio devi scegliere la frutta per la merenda a scuola. Quale scelta rispetta di più il legame con la tua terra?",
+      "A gennaio devi scegliere la frutta per la merenda a scuola. Quale scelta rispetta di più il ritmo della natura?",
     opzioni: [
       {
         id: "a",
-        testo: "Fragole arrivate in aereo da un altro continente.",
+        testo: "Fragole coltivate in serra riscaldata o arrivate in aereo da lontano.",
         corretta: false,
         feedback:
-          "Rifletti: trasportare fragole fuori stagione in aereo consuma molta energia. C'è un'opzione più locale!",
+          "Rifletti: produrre o trasportare fragole fuori stagione consuma molta energia. C'è un'opzione di stagione!",
       },
       {
         id: "b",
-        testo: "Mandarini o arance di stagione coltivati nel territorio.",
+        testo: "Mandarini o arance di stagione coltivati all'aperto nel territorio.",
         corretta: true,
         feedback:
-          "Perfetto! Gli agrumi di gennaio sono di stagione, ricchi di vitamina C, a Km 0 e aiutano gli agricoltori locali.",
+          "Perfetto! Gli agrumi di gennaio sono di stagione, ricchi di vitamina C e coltivati seguendo il clima naturale.",
       },
     ],
   },
   {
     id: "scarti-compost",
     tema: "Economia Circolare",
-    fascia: "Primaria & Medie",
+    fascia: "Primaria & Medie (6–14 anni)",
     situazione:
       "Dopo il laboratorio di cucina restano bucce di mela, foglie di lattuga e gusci d'uovo. Come li trasformi in una risorsa per la terra?",
     opzioni: [

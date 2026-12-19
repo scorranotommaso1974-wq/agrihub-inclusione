@@ -7,6 +7,7 @@ import {
   GIOCO_SEQUENZE,
   GIOCO_STAGIONI_ITEMS,
   STAGIONI_OPTIONS,
+  type GameTabId,
   type StagioneId,
 } from "@/data/academy-didattica";
 import {
@@ -22,14 +23,16 @@ import {
   HeartHandshake,
 } from "lucide-react";
 
-type GameTab = "stagioni" | "sequenze" | "custode";
-
 // Ordine deterministico mescolato (evita mismatch SSR/client e resta chiaro)
 const SHUFFLED_INDICES = [2, 0, 3, 1];
 
-export function AcademyGames() {
+export function AcademyGames({
+  initialGame = "stagioni",
+}: {
+  initialGame?: GameTabId;
+}) {
   const { speakText } = useAccessibility();
-  const [activeGame, setActiveGame] = useState<GameTab>("stagioni");
+  const [activeGame, setActiveGame] = useState<GameTabId>(initialGame);
 
   /* ---- Stato Gioco 1: Semina la Stagione ---- */
   const [stagioneIdx, setStagioneIdx] = useState(0);
